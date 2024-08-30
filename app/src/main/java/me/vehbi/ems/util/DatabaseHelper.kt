@@ -7,15 +7,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
-import me.vehbi.ems.MainActivity
 import me.vehbi.ems.ems.Employee
 
-/**
- * Created by jonesrandom on 11/14/17.
- *
- * #JanganLupaBahagia
- *
- */
+
 class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
 
     object Constants {
