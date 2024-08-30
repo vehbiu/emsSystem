@@ -32,7 +32,10 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
 
     override fun onCreate(db: SQLiteDatabase?) {
         db?.execSQL("CREATE TABLE IF NOT EXISTS ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, ${Constants.TABLE_EMPLOYEE_NAME} TEXT, ${Constants.TABLE_EMPLOYEE_SALARY} REAL)")
-        db?.execSQL("INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) VALUES ('Employee 1', 1000.0)")
+        for (i in 1..10) {
+            db?.execSQL("INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) VALUES ('Employee $i', ${i * 1000.0})")
+        }
+//        db?.execSQL("INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) VALUES ('Employee 1', 1000.0)")
         Log.i("DATABASE", "DATABASE CREATED")
     }
 
