@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import me.vehbi.ems.activity.EmployeeViewActivity
 import me.vehbi.ems.databinding.FragmentHomeBinding
 import me.vehbi.ems.ems.Employee
+import me.vehbi.ems.factory.ViewModelFactory
 
 class HomeFragment : Fragment() {
 
@@ -24,8 +25,10 @@ class HomeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val homeViewModel =
-            ViewModelProvider(this, HomeViewModelFactory(requireContext()))[HomeViewModel::class.java]
+//        val homeViewModel =
+//            ViewModelProvider(this, HomeViewModelFactory(requireContext()))[HomeViewModel::class.java]
+
+        val homeViewModel = (ViewModelFactory { HomeViewModel(requireContext()) }).create(HomeViewModel::class.java)
 
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val root: View = binding.root

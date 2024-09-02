@@ -7,9 +7,9 @@
         android:title="@string/title_employees" />
 
     <item
-        android:id="@+id/navigation_dashboard"
-        android:icon="@drawable/ic_dashboard_black_24dp"
-        android:title="@string/title_dashboard" />
+        android:id="@+id/navigation_roles"
+        android:icon="@drawable/users_cog_solid"
+        android:title="@string/title_roles" />
 
     <item
         android:id="@+id/navigation_notifications"

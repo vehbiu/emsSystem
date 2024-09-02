@@ -37,7 +37,7 @@
     <!-- Employee Name -->
     <TextView
         android:id="@+id/textViewName"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/name"
         android:textColor="@color/purple_500"
@@ -49,7 +49,7 @@
 
     <EditText
         android:id="@+id/editTextName"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textColorHint="@color/teal_700"
@@ -61,7 +61,7 @@
     <!-- Employee Salary -->
     <TextView
         android:id="@+id/textViewSalary"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/yearly_salary"
         android:textColor="@color/purple_500"
@@ -72,7 +72,7 @@
 
     <EditText
         android:id="@+id/editTextSalary"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:inputType="numberDecimal"
@@ -85,7 +85,7 @@
     <!-- Employee Role -->
     <TextView
         android:id="@+id/textViewRole"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/role"
         android:textColor="@color/purple_500"

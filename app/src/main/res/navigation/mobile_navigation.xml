@@ -12,10 +12,10 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="me.vehbi.ems.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        android:id="@+id/navigation_roles"
+        android:name="me.vehbi.ems.ui.roles.RolesFragment"
+        android:label="@string/title_roles"
+        tools:layout="@layout/fragment_roles" />
 
     <fragment
         android:id="@+id/navigation_notifications"

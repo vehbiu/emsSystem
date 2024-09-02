@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">EMS System</string>
     <string name="title_employees">Employees</string>
-    <string name="title_dashboard">Dashboard</string>
+    <string name="title_roles">Roles</string>
     <string name="title_notifications">Notifications</string>
     <string name="yearly_salary">Yearly Salary:</string>
     <string name="role">Role:</string>

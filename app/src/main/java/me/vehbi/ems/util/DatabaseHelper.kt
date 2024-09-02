@@ -7,19 +7,26 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import me.vehbi.ems.ems.Employee
-
+import me.vehbi.ems.ems.Role
 
 class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
 
     object Constants {
+        // Employees table constants
         const val TABLE_EMPLOYEES = "employees"
         const val TABLE_EMPLOYEE_ID = "id"
         const val TABLE_EMPLOYEE_NAME = "name"
         const val TABLE_EMPLOYEE_SALARY = "salary"
+
+        // Roles table constants
+        const val TABLE_ROLES = "roles"
+        const val TABLE_ROLE_ID = "id"
+        const val TABLE_ROLE_NAME = "name"
+        const val TABLE_ROLE_DESCRIPTION = "description"
     }
 
     companion object {
-        private var instance: DatabaseHelper? = null;
+        private var instance: DatabaseHelper? = null
 
         fun getInstance(ctx: Context): DatabaseHelper {
             if (instance == null) {
@@ -30,29 +37,57 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
     }
 
     override fun onCreate(db: SQLiteDatabase?) {
-        db?.execSQL("CREATE TABLE IF NOT EXISTS ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, ${Constants.TABLE_EMPLOYEE_NAME} TEXT, ${Constants.TABLE_EMPLOYEE_SALARY} REAL)")
+        db?.execSQL("""
+            CREATE TABLE IF NOT EXISTS ${Constants.TABLE_EMPLOYEES} (
+                ${Constants.TABLE_EMPLOYEE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, 
+                ${Constants.TABLE_EMPLOYEE_NAME} TEXT, 
+                ${Constants.TABLE_EMPLOYEE_SALARY} REAL
+            )
+        """)
+
+        db?.execSQL("""
+            CREATE TABLE IF NOT EXISTS ${Constants.TABLE_ROLES} (
+                ${Constants.TABLE_ROLE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, 
+                ${Constants.TABLE_ROLE_NAME} TEXT, 
+                ${Constants.TABLE_ROLE_DESCRIPTION} TEXT
+            )
+        """)
+
         for (i in 1..10) {
-            db?.execSQL("INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) VALUES ('Employee $i', ${i * 1000.0})")
+            db?.execSQL("""
+                INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) 
+                VALUES ('Employee $i', ${i * 1000.0})
+            """)
         }
-//        db?.execSQL("INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) VALUES ('Employee 1', 1000.0)")
+
+        for (i in 1..5) {
+            db?.execSQL("""
+                INSERT INTO ${Constants.TABLE_ROLES} (${Constants.TABLE_ROLE_NAME}, ${Constants.TABLE_ROLE_DESCRIPTION}) 
+                VALUES ('Role $i', 'Role $i description')
+            """)
+        }
+
         Log.i("DATABASE", "DATABASE CREATED")
     }
 
+    // Employee methods
     fun insertEmployee(employee: Employee) {
         val db = writableDatabase
-        val values = ContentValues()
-        values.put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
-        values.put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
+        val values = ContentValues().apply {
+            put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
+            put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
+        }
         db.insert(Constants.TABLE_EMPLOYEES, null, values)
         db.close()
     }
 
     fun updateEmployee(employee: Employee) {
         val db = writableDatabase
-        val values = ContentValues()
-        values.put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
-        values.put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
-        db.update(Constants.TABLE_EMPLOYEES, values, "${Constants.TABLE_EMPLOYEE_ID} = ${employee.id}", null)
+        val values = ContentValues().apply {
+            put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
+            put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
+        }
+        db.update(Constants.TABLE_EMPLOYEES, values, "${Constants.TABLE_EMPLOYEE_ID} = ?", arrayOf(employee.id.toString()))
         db.close()
     }
 
@@ -60,8 +95,8 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
     fun getEmployee(id: Long): Employee? {
         val db = readableDatabase
         val cursor = db.rawQuery(
-            "SELECT * FROM ${Constants.TABLE_EMPLOYEES} WHERE ${Constants.TABLE_EMPLOYEE_ID} = $id",
-            null
+            "SELECT * FROM ${Constants.TABLE_EMPLOYEES} WHERE ${Constants.TABLE_EMPLOYEE_ID} = ?",
+            arrayOf(id.toString())
         )
         var employee: Employee? = null
         if (cursor.moveToFirst()) {
@@ -83,8 +118,7 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
             do {
                 val id = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_ID))
                 val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_NAME))
-                val salary =
-                    cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
+                val salary = cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
                 employees.add(Employee(id, name, salary))
             } while (cursor.moveToNext())
         }
@@ -93,13 +127,64 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         return employees
     }
 
-    override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
-        TODO("Not yet implemented")
+    // Role methods
+    fun insertRole(name: String, description: String) {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(Constants.TABLE_ROLE_NAME, name)
+            put(Constants.TABLE_ROLE_DESCRIPTION, description)
+        }
+        db.insert(Constants.TABLE_ROLES, null, values)
+        db.close()
     }
 
-//    override fun onUpgrade(p0: SQLiteDatabase?, p1: Int, p2: Int) {
-//        p0?.execSQL(DatabaseConstan.QUERY_UPGRADE)
-//        Log.i("DATABASE", "DATABASE UPDATED")
-//    }
+    fun updateRole(role: Role) {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put(Constants.TABLE_ROLE_NAME, role.name)
+            put(Constants.TABLE_ROLE_DESCRIPTION, role.description)
+        }
+        db.update(Constants.TABLE_ROLES, values, "${Constants.TABLE_ROLE_ID} = ?", arrayOf(role.id.toString()))
+        db.close()
+    }
 
+    @SuppressLint("Range")
+    fun getRole(id: Long): Role? {
+        val db = readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM ${Constants.TABLE_ROLES} WHERE ${Constants.TABLE_ROLE_ID} = ?",
+            arrayOf(id.toString())
+        )
+        var role: Role? = null
+        if (cursor.moveToFirst()) {
+            val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_NAME))
+            val description = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_DESCRIPTION))
+            role = Role(id, name, description)
+        }
+        cursor.close()
+        db.close()
+        return role
+    }
+
+    @SuppressLint("Range")
+    fun getRoles(): ArrayList<Role> {
+        val db = readableDatabase
+        val cursor = db.rawQuery("SELECT * FROM ${Constants.TABLE_ROLES}", null)
+        val roles = ArrayList<Role>()
+        if (cursor.moveToFirst()) {
+            do {
+                val id = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_ROLE_ID))
+                val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_NAME))
+                val description = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_DESCRIPTION))
+                roles.add(Role(id, name, description))
+            } while (cursor.moveToNext())
+        }
+        cursor.close()
+        db.close()
+        return roles
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
+        // Handle database schema upgrades here
+    }
 }
