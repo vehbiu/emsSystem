@@ -1,4 +1,3 @@
-
 package me.vehbi.ems.util
 
 import android.annotation.SuppressLint
@@ -13,10 +12,10 @@ import me.vehbi.ems.ems.Employee
 class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
 
     object Constants {
-        val TABLE_EMPLOYEES = "employees"
-        val TABLE_EMPLOYEE_ID = "id"
-        val TABLE_EMPLOYEE_NAME = "name"
-        val TABLE_EMPLOYEE_SALARY = "salary"
+        const val TABLE_EMPLOYEES = "employees"
+        const val TABLE_EMPLOYEE_ID = "id"
+        const val TABLE_EMPLOYEE_NAME = "name"
+        const val TABLE_EMPLOYEE_SALARY = "salary"
     }
 
     companion object {
@@ -48,6 +47,33 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         db.close()
     }
 
+    fun updateEmployee(employee: Employee) {
+        val db = writableDatabase
+        val values = ContentValues()
+        values.put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
+        values.put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
+        db.update(Constants.TABLE_EMPLOYEES, values, "${Constants.TABLE_EMPLOYEE_ID} = ${employee.id}", null)
+        db.close()
+    }
+
+    @SuppressLint("Range")
+    fun getEmployee(id: Long): Employee? {
+        val db = readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT * FROM ${Constants.TABLE_EMPLOYEES} WHERE ${Constants.TABLE_EMPLOYEE_ID} = $id",
+            null
+        )
+        var employee: Employee? = null
+        if (cursor.moveToFirst()) {
+            val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_NAME))
+            val salary = cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
+            employee = Employee(id, name, salary)
+        }
+        cursor.close()
+        db.close()
+        return employee
+    }
+
     @SuppressLint("Range")
     fun getEmployees(): ArrayList<Employee> {
         val db = readableDatabase
@@ -57,7 +83,8 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
             do {
                 val id = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_ID))
                 val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_NAME))
-                val salary = cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
+                val salary =
+                    cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
                 employees.add(Employee(id, name, salary))
             } while (cursor.moveToNext())
         }
