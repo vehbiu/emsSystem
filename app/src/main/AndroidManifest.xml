@@ -27,6 +27,11 @@
             android:name=".activity.EmployeeViewActivity"
             android:exported="true">
         </activity>
+
+        <activity
+            android:name=".activity.RoleViewActivity"
+            android:exported="true">
+        </activity>
     </application>
 
 </manifest>

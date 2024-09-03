@@ -16,6 +16,7 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         const val TABLE_EMPLOYEES = "employees"
         const val TABLE_EMPLOYEE_ID = "id"
         const val TABLE_EMPLOYEE_NAME = "name"
+        const val TABLE_EMPLOYEE_ROLE = "role"
         const val TABLE_EMPLOYEE_SALARY = "salary"
 
         // Roles table constants
@@ -37,35 +38,47 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
     }
 
     override fun onCreate(db: SQLiteDatabase?) {
-        db?.execSQL("""
-            CREATE TABLE IF NOT EXISTS ${Constants.TABLE_EMPLOYEES} (
-                ${Constants.TABLE_EMPLOYEE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, 
-                ${Constants.TABLE_EMPLOYEE_NAME} TEXT, 
-                ${Constants.TABLE_EMPLOYEE_SALARY} REAL
-            )
-        """)
-
-        db?.execSQL("""
+        db?.execSQL(
+            """
             CREATE TABLE IF NOT EXISTS ${Constants.TABLE_ROLES} (
                 ${Constants.TABLE_ROLE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, 
                 ${Constants.TABLE_ROLE_NAME} TEXT, 
                 ${Constants.TABLE_ROLE_DESCRIPTION} TEXT
             )
-        """)
+        """
+        )
 
-        for (i in 1..10) {
-            db?.execSQL("""
-                INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}) 
-                VALUES ('Employee $i', ${i * 1000.0})
-            """)
-        }
+        db?.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS ${Constants.TABLE_EMPLOYEES} (
+                ${Constants.TABLE_EMPLOYEE_ID} INTEGER PRIMARY KEY AUTOINCREMENT, 
+                ${Constants.TABLE_EMPLOYEE_ROLE} INTEGER,
+                ${Constants.TABLE_EMPLOYEE_NAME} TEXT, 
+                ${Constants.TABLE_EMPLOYEE_SALARY} REAL,
+                FOREIGN KEY (${Constants.TABLE_EMPLOYEE_ROLE}) REFERENCES ${Constants.TABLE_ROLES} (${Constants.TABLE_ROLE_ID})
+            )
+        """
+        )
 
         for (i in 1..5) {
-            db?.execSQL("""
+            db?.execSQL(
+                """
                 INSERT INTO ${Constants.TABLE_ROLES} (${Constants.TABLE_ROLE_NAME}, ${Constants.TABLE_ROLE_DESCRIPTION}) 
                 VALUES ('Role $i', 'Role $i description')
-            """)
+            """
+            )
         }
+
+        for (i in 1..10) {
+            db?.execSQL(
+                """
+                INSERT INTO ${Constants.TABLE_EMPLOYEES} (${Constants.TABLE_EMPLOYEE_NAME}, ${Constants.TABLE_EMPLOYEE_SALARY}, ${Constants.TABLE_EMPLOYEE_ROLE}) 
+                VALUES ('Employee $i', ${i * 1000.0}, ${i % 5 + 1})
+            """
+            )
+        }
+
+
 
         Log.i("DATABASE", "DATABASE CREATED")
     }
@@ -81,13 +94,33 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         db.close()
     }
 
+    fun countEmployees(role: Role): UInt {
+        val db = readableDatabase
+        val cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM ${Constants.TABLE_EMPLOYEES} WHERE ${Constants.TABLE_EMPLOYEE_ROLE} = ?",
+            arrayOf(role.id.toString())
+        )
+        var count: UInt = 0u
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0).toUInt()
+        }
+        cursor.close()
+        db.close()
+        return count
+    }
+
     fun updateEmployee(employee: Employee) {
         val db = writableDatabase
         val values = ContentValues().apply {
             put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
             put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
         }
-        db.update(Constants.TABLE_EMPLOYEES, values, "${Constants.TABLE_EMPLOYEE_ID} = ?", arrayOf(employee.id.toString()))
+        db.update(
+            Constants.TABLE_EMPLOYEES,
+            values,
+            "${Constants.TABLE_EMPLOYEE_ID} = ?",
+            arrayOf(employee.id.toString())
+        )
         db.close()
     }
 
@@ -102,11 +135,22 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         if (cursor.moveToFirst()) {
             val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_NAME))
             val salary = cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
-            employee = Employee(id, name, salary)
+            val role = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_ROLE))
+            employee = Employee(id, name, role, salary)
         }
         cursor.close()
         db.close()
         return employee
+    }
+
+    fun deleteEmployee(employee: Employee) {
+        val db = writableDatabase
+        db.delete(
+            Constants.TABLE_EMPLOYEES,
+            "${Constants.TABLE_EMPLOYEE_ID} = ?",
+            arrayOf(employee.id.toString())
+        )
+        db.close()
     }
 
     @SuppressLint("Range")
@@ -118,8 +162,10 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
             do {
                 val id = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_ID))
                 val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_NAME))
-                val salary = cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
-                employees.add(Employee(id, name, salary))
+                val role = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_ROLE))
+                val salary =
+                    cursor.getDouble(cursor.getColumnIndex(Constants.TABLE_EMPLOYEE_SALARY))
+                employees.add(Employee(id, name, role, salary))
             } while (cursor.moveToNext())
         }
         cursor.close()
@@ -138,13 +184,29 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         db.close()
     }
 
+    fun deleteRole(role: Role) {
+        val db = writableDatabase
+        db.delete(
+            Constants.TABLE_ROLES,
+            "${Constants.TABLE_ROLE_ID} = ?",
+            arrayOf(role.id.toString())
+        )
+        db.close()
+    }
+
+
     fun updateRole(role: Role) {
         val db = writableDatabase
         val values = ContentValues().apply {
             put(Constants.TABLE_ROLE_NAME, role.name)
             put(Constants.TABLE_ROLE_DESCRIPTION, role.description)
         }
-        db.update(Constants.TABLE_ROLES, values, "${Constants.TABLE_ROLE_ID} = ?", arrayOf(role.id.toString()))
+        db.update(
+            Constants.TABLE_ROLES,
+            values,
+            "${Constants.TABLE_ROLE_ID} = ?",
+            arrayOf(role.id.toString())
+        )
         db.close()
     }
 
@@ -158,7 +220,8 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
         var role: Role? = null
         if (cursor.moveToFirst()) {
             val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_NAME))
-            val description = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_DESCRIPTION))
+            val description =
+                cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_DESCRIPTION))
             role = Role(id, name, description)
         }
         cursor.close()
@@ -175,7 +238,8 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
             do {
                 val id = cursor.getLong(cursor.getColumnIndex(Constants.TABLE_ROLE_ID))
                 val name = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_NAME))
-                val description = cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_DESCRIPTION))
+                val description =
+                    cursor.getString(cursor.getColumnIndex(Constants.TABLE_ROLE_DESCRIPTION))
                 roles.add(Role(id, name, description))
             } while (cursor.moveToNext())
         }

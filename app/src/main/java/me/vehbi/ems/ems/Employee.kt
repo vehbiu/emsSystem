@@ -2,7 +2,7 @@ package me.vehbi.ems.ems
 
 import me.vehbi.ems.util.DatabaseHelper
 
-class Employee(val id: Long = -1, var name: String, var salary: Double) {
+class Employee(val id: Long = -1, var name: String, var role: Long = -1, var salary: Double) {
 
         override fun toString(): String {
         return "$name (#$id)"

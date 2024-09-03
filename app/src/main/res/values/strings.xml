@@ -9,4 +9,7 @@
     <string name="id">ID: %1$d</string>
     <string name="name">Name:</string>
     <string name="profile_picture">Profile Picture</string>
+    <string name="role_name">Role Name</string>
+    <string name="role_description">Role Description</string>
+    <string name="delete">Delete</string>
 </resources>
