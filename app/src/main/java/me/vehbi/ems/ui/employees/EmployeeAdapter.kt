@@ -1,4 +1,4 @@
-package me.vehbi.ems.ui.home
+package me.vehbi.ems.ui.employees
 
 import android.content.Context
 import android.view.LayoutInflater

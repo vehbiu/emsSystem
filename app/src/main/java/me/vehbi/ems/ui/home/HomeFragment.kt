@@ -1,55 +1,52 @@
 package me.vehbi.ems.ui.home
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.ListView
-import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
-import me.vehbi.ems.activity.EmployeeViewActivity
-import me.vehbi.ems.databinding.FragmentHomeBinding
-import me.vehbi.ems.ems.Employee
-import me.vehbi.ems.factory.ViewModelFactory
+import androidx.fragment.app.FragmentTransaction
+import androidx.navigation.fragment.findNavController
+import me.vehbi.ems.R
+import me.vehbi.ems.ui.employees.EmployeeFragment
+
 
 class HomeFragment : Fragment() {
 
-    private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
-
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
+        inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-//        val homeViewModel =
-//            ViewModelProvider(this, HomeViewModelFactory(requireContext()))[HomeViewModel::class.java]
+    ): View? {
+        // Inflate the layout for this fragment
+        val view = inflater.inflate(R.layout.fragment_home, container, false)
 
-        val homeViewModel = (ViewModelFactory { HomeViewModel(requireContext()) }).create(HomeViewModel::class.java)
+        // Set up button click listeners
+        val employeesButton: View = view.findViewById(R.id.employeesButton)
+        val rolesButton: View = view.findViewById(R.id.rolesButton)
+        val generateReportButton: View = view.findViewById(R.id.generateReportButton)
 
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
-
-        val employeeList: ListView = binding.employeeList
-        homeViewModel.employeeList.observe(viewLifecycleOwner) {
-            employeeList.adapter = EmployeeAdapter(requireContext(), it)
+        employeesButton.setOnClickListener {
+            navigateToFragment(R.id.navigation_employees)
         }
 
-        employeeList.setOnItemClickListener { _, _, position, _ ->
-            val employee = employeeList.getItemAtPosition(position) as Employee
-            val intent = Intent(requireContext(), EmployeeViewActivity::class.java)
-            intent.putExtra("employeeId", employee.id)
-            startActivity(intent)
-            requireActivity().finish()
+        rolesButton.setOnClickListener {
+            navigateToFragment(R.id.navigation_roles)
         }
-        return root
+
+        generateReportButton.setOnClickListener {
+//            navigateToFragment(GenerateReportFragment())
+        }
+
+        return view
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
+    private fun navigateToFragment(id: Int) {
+//        findNavController().navigate(id)
+//        findNavController().navigate(id)
+//        with transaction
+        val transaction: FragmentTransaction = requireActivity().supportFragmentManager.beginTransaction()
+        transaction.replace(R.id.nav_host_fragment_activity_main, EmployeeFragment())
+        transaction.addToBackStack(null)
+        transaction.commit()
     }
 }

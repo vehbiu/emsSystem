@@ -10,7 +10,6 @@ import androidx.navigation.ui.setupWithNavController
 import me.vehbi.ems.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +27,7 @@ class MainActivity : AppCompatActivity() {
         // menu should be considered as top level destinations.
         val appBarConfiguration = AppBarConfiguration(
             setOf(
-                R.id.navigation_employees, R.id.navigation_roles, R.id.navigation_notifications
+                R.id.navigation_home,  R.id.navigation_employees, R.id.navigation_roles, R.id.navigation_notifications
             )
         )
         setupActionBarWithNavController(navController, appBarConfiguration)
