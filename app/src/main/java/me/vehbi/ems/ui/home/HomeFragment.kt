@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationView
 import me.vehbi.ems.R
 import me.vehbi.ems.ui.employees.EmployeeFragment
 
@@ -43,10 +45,16 @@ class HomeFragment : Fragment() {
     private fun navigateToFragment(id: Int) {
 //        findNavController().navigate(id)
 //        findNavController().navigate(id)
+        val navView: BottomNavigationView = requireActivity().findViewById(R.id.nav_view)
+        navView.selectedItemId = id
 //        with transaction
-        val transaction: FragmentTransaction = requireActivity().supportFragmentManager.beginTransaction()
-        transaction.replace(R.id.nav_host_fragment_activity_main, EmployeeFragment())
-        transaction.addToBackStack(null)
-        transaction.commit()
+
+//        val transaction: FragmentTransaction = requireActivity().supportFragmentManager.beginTransaction()
+//        transaction.replace(R.id.nav_host_fragment_activity_main, EmployeeFragment())
+//        transaction.setTransition(
+//            FragmentTransaction.TRANSIT_FRAGMENT_FADE
+//        )
+//        transaction.addToBackStack(null)
+//        transaction.commit()
     }
 }
