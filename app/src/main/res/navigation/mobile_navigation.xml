@@ -24,8 +24,8 @@
         tools:layout="@layout/fragment_roles" />
 
     <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="me.vehbi.ems.ui.notifications.NotificationsFragment"
+        android:id="@+id/navigation_reports"
+        android:name="me.vehbi.ems.ui.GenerateReport"
         android:label="@string/title_notifications"
-        tools:layout="@layout/fragment_notifications" />
+        tools:layout="@layout/fragment_generate_report" />
 </navigation>
