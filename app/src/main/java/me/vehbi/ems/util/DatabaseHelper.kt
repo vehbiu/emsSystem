@@ -85,13 +85,17 @@ class DatabaseHelper(ctx: Context) : SQLiteOpenHelper(ctx, "ems-db", null, 1) {
 
     // Employee methods
     fun insertEmployee(employee: Employee) {
+        println("Inserting employee rn")
         val db = writableDatabase
         val values = ContentValues().apply {
             put(Constants.TABLE_EMPLOYEE_NAME, employee.name)
             put(Constants.TABLE_EMPLOYEE_SALARY, employee.salary)
+            put(Constants.TABLE_EMPLOYEE_ROLE, employee.role)
         }
         db.insert(Constants.TABLE_EMPLOYEES, null, values)
+        println("Done inserting, closing")
         db.close()
+        println("Closed Database")
     }
 
     fun countEmployees(role: Role): UInt {

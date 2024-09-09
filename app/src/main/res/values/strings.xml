@@ -18,4 +18,5 @@
     <string name="roles">Roles</string>
     <string name="generate_report">Generate Report</string>
     <string name="title_home">Home</string>
+    <string name="add_employee">Add Employee\n</string>
 </resources>
