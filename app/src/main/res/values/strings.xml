@@ -24,4 +24,9 @@
     <string name="generate">Generate</string>
     <string name="search_employee">Search Employee</string>
     <string name="main_menu">Main Menu</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="salary">Salary</string>
+    <string name="description">Description</string>
+    <string name="add_role">Add Role</string>
 </resources>
