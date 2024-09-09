@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/navigation_home"
-        android:name="me.vehbi.ems.ui.home.HomeFragment"
+        android:name="me.vehbi.ems.ui.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
@@ -19,7 +19,7 @@
 
     <fragment
         android:id="@+id/navigation_roles"
-        android:name="me.vehbi.ems.ui.roles.RolesFragment"
+        android:name="me.vehbi.ems.ui.RolesFragment"
         android:label="@string/title_roles"
         tools:layout="@layout/fragment_roles" />
 

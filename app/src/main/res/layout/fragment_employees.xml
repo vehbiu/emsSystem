@@ -16,6 +16,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- FloatingActionButton on bottom top right for searching -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/searchEmployeeButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/search_employee"
+        android:src="@drawable/ic_search"
+        app:layout_constraintBottom_toTopOf="@id/addEmployeeButton"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- FloatingActionButton for adding a new user -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/addEmployeeButton"

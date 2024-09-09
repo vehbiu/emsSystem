@@ -1,6 +1,5 @@
-package me.vehbi.ems.ui.dialog
+package me.vehbi.ems.dialog
 
-import android.app.Activity
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,38 +13,30 @@ import me.vehbi.ems.R
 import me.vehbi.ems.ems.Role
 import me.vehbi.ems.util.DatabaseHelper
 
-class AddEmployeeDialogFragment() : DialogFragment() {
+class AddEmployeeDialogFragment : DialogFragment() {
 
     interface AddEmployeeListener {
         fun onEmployeeAdded(name: String, role: Role, salary: Double)
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
+    // UI elements
+    private lateinit var nameEditText: EditText
+    private lateinit var roleSpinner: Spinner
+    private lateinit var salaryEditText: EditText
+    private lateinit var addButton: Button
+    private lateinit var cancelButton: Button
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_add_employee, null)
         dialog.setContentView(view)
 
-        val nameEditText: EditText = view.findViewById(R.id.nameEditText)
-        ArrayAdapter<Role>(
-            view.context,
-            android.R.layout.simple_spinner_item,
-            DatabaseHelper.getInstance(view.context).getRoles()
-        ).also { adapter ->
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-            view.findViewById<Spinner>(R.id.spinnerRole).adapter = adapter
-        }
-
-        val salaryEditText: EditText = view.findViewById(R.id.salaryEditText)
-        val addButton: Button = view.findViewById(R.id.addButton)
-        val cancelButton: Button = view.findViewById(R.id.cancelButton)
+        // Initialize UI elements
+        initializeUI(view)
 
         addButton.setOnClickListener {
             val name = nameEditText.text.toString()
-            val role = (view.findViewById<Spinner>(R.id.spinnerRole).selectedItem as Role)
+            val role = roleSpinner.selectedItem as Role
             val salary = salaryEditText.text.toString().toDoubleOrNull() ?: 0.0
 
             (targetFragment as? AddEmployeeListener)?.onEmployeeAdded(name, role, salary)
@@ -59,4 +50,20 @@ class AddEmployeeDialogFragment() : DialogFragment() {
         return dialog
     }
 
+    private fun initializeUI(view: View) {
+        nameEditText = view.findViewById(R.id.nameEditText)
+        roleSpinner = view.findViewById(R.id.spinnerRole)
+        salaryEditText = view.findViewById(R.id.salaryEditText)
+        addButton = view.findViewById(R.id.addButton)
+        cancelButton = view.findViewById(R.id.cancelButton)
+
+        val roleAdapter = ArrayAdapter(
+            view.context,
+            android.R.layout.simple_spinner_item,
+            DatabaseHelper.getInstance(view.context).getRoles()
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        roleSpinner.adapter = roleAdapter
+    }
 }

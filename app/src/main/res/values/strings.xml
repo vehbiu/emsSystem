@@ -19,4 +19,9 @@
     <string name="generate_report">Generate Report</string>
     <string name="title_home">Home</string>
     <string name="add_employee">Add Employee\n</string>
+    <string name="include_employees">Include Employees</string>
+    <string name="include_roles">Include Roles</string>
+    <string name="generate">Generate</string>
+    <string name="search_employee">Search Employee</string>
+    <string name="main_menu">Main Menu</string>
 </resources>

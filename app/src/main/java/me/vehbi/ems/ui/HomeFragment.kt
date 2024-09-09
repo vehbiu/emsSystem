@@ -1,16 +1,12 @@
-package me.vehbi.ems.ui.home
+package me.vehbi.ems.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentTransaction
-import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.navigation.NavigationView
 import me.vehbi.ems.R
-import me.vehbi.ems.ui.employees.EmployeeFragment
 
 
 class HomeFragment : Fragment() {
@@ -36,7 +32,7 @@ class HomeFragment : Fragment() {
         }
 
         generateReportButton.setOnClickListener {
-//            navigateToFragment(GenerateReportFragment())
+            navigateToFragment(R.id.navigation_reports)
         }
 
         return view

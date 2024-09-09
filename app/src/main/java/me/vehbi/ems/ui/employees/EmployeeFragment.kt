@@ -12,7 +12,7 @@ import me.vehbi.ems.activity.EmployeeViewActivity
 import me.vehbi.ems.databinding.FragmentEmployeesBinding
 import me.vehbi.ems.ems.Employee
 import me.vehbi.ems.ems.Role
-import me.vehbi.ems.ui.dialog.AddEmployeeDialogFragment
+import me.vehbi.ems.dialog.AddEmployeeDialogFragment
 import me.vehbi.ems.util.DatabaseHelper
 
 class EmployeeFragment : Fragment(), AddEmployeeDialogFragment.AddEmployeeListener {
@@ -22,6 +22,7 @@ class EmployeeFragment : Fragment(), AddEmployeeDialogFragment.AddEmployeeListen
     private lateinit var db: DatabaseHelper
     private lateinit var employeeAdapter: EmployeeAdapter
 
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -29,20 +30,21 @@ class EmployeeFragment : Fragment(), AddEmployeeDialogFragment.AddEmployeeListen
         _binding = FragmentEmployeesBinding.inflate(inflater, container, false)
         val root: View = binding.root
 
+        // Initialize DatabaseHelper and UI elements
         db = DatabaseHelper.getInstance(requireContext())
-        val employeeList: ListView = binding.employeeList
-
-        // Initialize the adapter with the current employee list
         updateEmployeeList()
 
-        employeeList.setOnItemClickListener { _, _, position, _ ->
-            val employee = employeeList.getItemAtPosition(position) as Employee
-            val intent = Intent(requireContext(), EmployeeViewActivity::class.java)
-            intent.putExtra("employeeId", employee.id)
+        // Set up item click listener for the employee list
+        binding.employeeList.setOnItemClickListener { _, _, position, _ ->
+            val employee = binding.employeeList.getItemAtPosition(position) as Employee
+            val intent = Intent(requireContext(), EmployeeViewActivity::class.java).apply {
+                putExtra("employeeId", employee.id)
+            }
             startActivity(intent)
             requireActivity().finish()
         }
 
+        // Add employee button click listener
         binding.addEmployeeButton.setOnClickListener {
             val dialog = AddEmployeeDialogFragment()
             dialog.setTargetFragment(this, 0)
@@ -58,14 +60,13 @@ class EmployeeFragment : Fragment(), AddEmployeeDialogFragment.AddEmployeeListen
     }
 
     override fun onEmployeeAdded(name: String, role: Role, salary: Double) {
-        println("on employee added")
         val newEmployee = Employee(id = -1, name = name, role = role.id, salary = salary)
-        println("new employee $newEmployee")
         db.insertEmployee(newEmployee)
 
         // Refresh the employee list
         updateEmployeeList()
     }
+
 
     private fun updateEmployeeList() {
         val employees = db.getEmployees()

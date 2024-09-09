@@ -1,9 +1,7 @@
 package me.vehbi.ems.ui
 
-import android.Manifest
 import android.content.ContentValues
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Bundle
@@ -15,8 +13,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.Toast
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import me.vehbi.ems.R
 import me.vehbi.ems.util.DatabaseHelper
@@ -25,7 +21,7 @@ import java.io.OutputStream
 class GenerateReport : Fragment() {
     private var mCheckboxIncludeUsers: CheckBox? = null
     private var mCheckboxIncludeRoles: CheckBox? = null
-    private var pdfUri: Uri? = null  // Add this property
+    private var pdfUri: Uri? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,8 +31,6 @@ class GenerateReport : Fragment() {
 
         val generateButton: Button = view.findViewById(R.id.generate_button)
         generateButton.setOnClickListener {
-            println("Clicked")
-            // Directly try to generate PDF as WRITE_EXTERNAL_STORAGE is not needed
             generatePdf()
         }
 
@@ -106,11 +100,7 @@ class GenerateReport : Fragment() {
 
     private fun openPdf() {
         pdfUri?.let {
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(it, "application/pdf")
-                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-            }
-            startActivity(Intent.createChooser(intent, "Open PDF with"))
+            Toast.makeText(requireContext(), "Saved PDF to Documents", Toast.LENGTH_SHORT).show()
         } ?: run {
             Toast.makeText(requireContext(), "Failed to open PDF", Toast.LENGTH_SHORT).show()
         }
